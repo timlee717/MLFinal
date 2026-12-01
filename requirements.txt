@@ -8,7 +8,7 @@ jupyterlab>=4.0
 # Data and modeling (all notebooks)
 numpy>=2.1
 pandas>=2.2.3
-scikit-learn>=1.5.2
+scikit-learn>=1.8
 matplotlib>=3.9
 seaborn>=0.13.2
 

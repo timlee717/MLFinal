@@ -97,7 +97,18 @@ pip install -r requirements.txt
 │   ├── 02_student1_logreg_rf.ipynb
 │   ├── 03_student2_pytorch_nn.ipynb
 │   └── 04_final_reporting_set_evaluation.ipynb
-└── OUTPUT/                       figures and tables
+└── OUTPUT/                                   figures and tables
+    ├── student1_logreg_heatmap.png           logistic regression tuning results
+    ├── student1_rf_heatmap.png               random forest tuning results
+    ├── student1_confusion_matrices.png       out-of-fold confusion matrices, both models
+    ├── student1_roc_curves.png               ROC curves per validation fold, both models
+    ├── student1_logreg_coefficients.png      logistic regression coefficients
+    ├── student1_rf_importances.png           random forest feature importances
+    ├── student1_logreg_cv_results.csv        all 30 logistic regression settings
+    ├── student1_rf_cv_results.csv            all 36 random forest settings
+    ├── student1_model_comparison.csv         best settings and mean ± SD for each model
+    ├── student1_per_fold_scores.csv          fold-by-fold scores for both models
+    └── student1_best_params.json             best hyperparameters (for the reporting-set notebook)
 ```
 
 The `mask_file` paths in `manifest.csv` are relative to `Data/raw/`. `manifest.csv` and `fov_annotation.csv` still list all 40 ROIs; only the NGF/BDNF masks are kept here.
