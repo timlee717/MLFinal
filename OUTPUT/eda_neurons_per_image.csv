@@ -1,0 +1,9 @@
+roi,Treatment,fold,n_neurons
+N_1_01,NGF,3,273
+N_1_02,NGF,2,309
+N_1_03,NGF,1,327
+N_1_04,NGF,0,256
+B_1_01,BDNF,0,326
+B_1_02,BDNF,3,335
+B_1_03,BDNF,2,438
+B_1_05,BDNF,1,424
