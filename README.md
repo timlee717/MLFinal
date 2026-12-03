@@ -113,6 +113,7 @@ pip install -r requirements.txt
     ├── student2_nn_heatmap.png               neural network tuning results
     ├── student2_nn_epochs.png                mean CV ROC-AUC vs number of training epochs
     ├── student2_nn_learning_curves.png       training/validation loss and ROC-AUC per epoch, each fold
+    ├── student2_nn_seed_check.csv            selected network re-trained with 6 random seeds
     ├── student2_nn_confusion_matrix.png      out-of-fold confusion matrix
     ├── student2_nn_roc_curves.png            ROC curves per validation fold
     ├── student2_nn_permutation_importance.png / .csv   permutation feature importance on held-out folds
