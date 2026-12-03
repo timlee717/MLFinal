@@ -1,0 +1,5 @@
+metric,ROC-AUC,ROC-AUC,Balanced accuracy,Balanced accuracy
+across 4 folds,mean,SD,mean,SD
+Neural network,0.9772,0.0138,0.9278,0.0262
+Random forest,0.9708,0.0205,0.9208,0.0469
+Logistic regression,0.9368,0.0268,0.881,0.0464
