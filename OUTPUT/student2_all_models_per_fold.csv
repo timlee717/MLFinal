@@ -1,0 +1,7 @@
+,validation images,Logistic regression,Logistic regression,Random forest,Random forest,Neural network,Neural network
+,,ROC-AUC,Balanced accuracy,ROC-AUC,Balanced accuracy,ROC-AUC,Balanced accuracy
+fold,,,,,,,
+0,"B_1_01, N_1_04",0.981,0.956,0.998,0.986,0.994,0.965
+1,"B_1_05, N_1_03",0.935,0.882,0.962,0.891,0.976,0.925
+2,"B_1_03, N_1_02",0.914,0.85,0.943,0.864,0.956,0.891
+3,"B_1_02, N_1_01",0.917,0.836,0.98,0.942,0.983,0.93

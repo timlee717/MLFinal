@@ -108,7 +108,19 @@ pip install -r requirements.txt
     ├── student1_rf_cv_results.csv            all 36 random forest settings
     ├── student1_model_comparison.csv         best settings and mean ± SD for each model
     ├── student1_per_fold_scores.csv          fold-by-fold scores for both models
-    └── student1_best_params.json             best hyperparameters (for the reporting-set notebook)
+    ├── student1_best_params.json             best hyperparameters (for the reporting-set notebook)
+    ├── student2_nn_cv_results.csv            all 180 neural network settings (architecture, dropout, lr, weight decay, epochs)
+    ├── student2_nn_heatmap.png               neural network tuning results
+    ├── student2_nn_epochs.png                mean CV ROC-AUC vs number of training epochs
+    ├── student2_nn_learning_curves.png       training/validation loss and ROC-AUC per epoch, each fold
+    ├── student2_nn_confusion_matrix.png      out-of-fold confusion matrix
+    ├── student2_nn_roc_curves.png            ROC curves per validation fold
+    ├── student2_nn_permutation_importance.png / .csv   permutation feature importance on held-out folds
+    ├── student2_model_comparison.csv/.png    neural network summary, and all three models fold by fold
+    ├── student2_per_fold_scores.csv          fold-by-fold neural network scores
+    ├── student2_all_models_per_fold.csv      fold-by-fold scores for all three models side by side
+    ├── student2_best_params.json             best neural network hyperparameters
+    └── student2_nn_final_model.pt            trained network + preprocessing statistics (for the reporting-set notebook)
 ```
 
 The `mask_file` paths in `manifest.csv` are relative to `Data/raw/`. `manifest.csv` and `fov_annotation.csv` still list all 40 ROIs; only the NGF/BDNF masks are kept here.

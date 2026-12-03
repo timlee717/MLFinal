@@ -1,0 +1,15 @@
+{
+  "Neural network (PyTorch)": {
+    "hidden_sizes": [
+      64,
+      32
+    ],
+    "dropout": 0.3,
+    "lr": 0.01,
+    "weight_decay": 0.001,
+    "epochs": 50,
+    "batch_size": 64,
+    "optimizer": "Adam",
+    "loss": "BCEWithLogitsLoss (pos_weight = n_NGF / n_BDNF)"
+  }
+}

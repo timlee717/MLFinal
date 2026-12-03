@@ -1,0 +1,2 @@
+,Best hyperparameters,ROC-AUC (mean ± SD),Balanced accuracy (mean ± SD)
+Neural network (PyTorch),"hidden_sizes=(64, 32), dropout=0.3, lr=0.01, weight_decay=0.001, epochs=50",0.977 ± 0.014,0.928 ± 0.026
