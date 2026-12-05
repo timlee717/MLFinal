@@ -1,0 +1,7 @@
+Metric,Reporting set (final model),"CV estimate (mean ± SD, 4 folds)"
+ROC-AUC,0.951,0.977 ± 0.014
+Balanced accuracy,0.895,0.928 ± 0.026
+Accuracy,0.896,not computed in CV
+Sensitivity (BDNF recall),0.879,not computed in CV
+Specificity (NGF recall),0.912,not computed in CV
+Precision (BDNF),0.901,not computed in CV

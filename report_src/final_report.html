@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NGF or BDNF? Final Report</title>
+<style>
+  @page { size: Letter; margin: 0.55in 0.6in; }
+  body { font-family: "Times New Roman", Times, serif; font-size: 10.2pt; line-height: 1.25; color: #000; margin: 0; }
+  h1 { font-size: 14pt; text-align: center; margin: 0 0 2pt 0; }
+  .authors { text-align: center; font-size: 10pt; margin-bottom: 8pt; }
+  h2 { font-size: 11pt; margin: 8pt 0 3pt 0; }
+  p { margin: 0 0 5pt 0; text-align: justify; }
+  table { border-collapse: collapse; margin: 4pt auto 3pt auto; font-size: 9.5pt; }
+  th, td { border-top: 1px solid #000; border-bottom: 1px solid #000; padding: 2pt 6pt; text-align: center; }
+  th { background: #eee; }
+  td.l, th.l { text-align: left; }
+  .caption { font-size: 9pt; text-align: center; margin: 0 0 6pt 0; }
+  .refs { font-size: 8.5pt; line-height: 1.2; margin-top: 6pt; }
+  .refs p { margin: 0 0 2pt 0; text-align: left; }
+  figure { margin: 4pt 0 2pt 0; text-align: center; }
+  figure img { width: 74%; }
+  .keep { break-inside: avoid; page-break-inside: avoid; }
+  b.sel { font-weight: bold; }
+</style>
+</head>
+<body>
+
+<h1>NGF or BDNF? Telling Two Growth Factors Apart from Single-Neuron Signaling Profiles</h1>
+<div class="authors">DS 4021 Final Project &middot; Timothy Lee and Nathan Myers</div>
+
+<h2>Introduction</h2>
+<p><b>Research question:</b> Can machine-learning models tell apart rat sympathetic neurons stimulated for 30 minutes with nerve growth factor (NGF) from those stimulated with brain-derived neurotrophic factor (BDNF) using only their single-cell signaling profiles, and which model does this best? <b>Motivation:</b> Sympathetic neurons control involuntary functions such as heart rate and blood pressure, and during development they depend on NGF to survive. NGF keeps these neurons alive through its receptor TrkA, while BDNF acts through the p75NTR receptor and can trigger cell death [1]. Neurons that receive strong NGF signals even release BDNF that kills their weaker neighbors, and this competition decides how many neurons survive [2]. What interested us is how early this "survive" versus "die" decision shows up. If a model can separate NGF-treated from BDNF-treated neurons from signaling measured only 30 minutes after exposure, then the two pathways already look different in individual cells long before any cell dies, and the markers the model relies on point to where the pathways split. Our data do not measure survival itself, only early signaling.</p>
+
+<h2>Methods</h2>
+<p><b>Dataset and curation.</b> The data come from an unpublished imaging mass cytometry (IMC) experiment on cultured rat superior cervical ganglion cells, where metal-tagged antibodies give one intensity image per marker. We used the two acute treatments, 30-minute NGF and 30-minute BDNF (both given after 12 hours of deprivation), and only Well 1, because it is the only well with the lab's neuron labels. From the 10 images (5 per treatment), we kept the 3,360 neurons that passed the lab's neuron gate. For every neuron we measured the mean raw intensity of 13 markers inside the nucleus mask and in a 3 &micro;m ring around it, plus 6 nucleus shape and 2 crowding features, for 34 features in total. We left out TH, p75NTR and Ret because the neuron gate used treatment-specific cutoffs on them (they would leak the label), and p-c-Jun and cleaved caspase-3 because the lab flagged them as unreliable. Before any analysis, we held out one whole image per treatment (<i>B_1_04</i> and <i>N_1_05</i>, seed 4021) as the reporting set (672 neurons, 47.8% BDNF), leaving 2,688 training neurons from 8 images (56.7% BDNF). Our descriptive analysis of the training set showed that raw intensities are extremely right-skewed, that 59 neurons in crowded areas have no free ring pixels (missing ring values), and that nucleus p-Akt S473 alone separates the treatments with a ROC-AUC of 0.93.</p>
+<p><b>Models, preprocessing and validation.</b> Every model used the same preprocessing, re-fit inside each training split so nothing leaked from held-out images: an arcsinh transform of the 26 marker intensities, median imputation of the missing ring values, and standardization (skipped for the random forest, since trees do not depend on feature scale). Nathan trained (1) an <b>ElasticNet logistic regression</b>, tuning the penalty strength <i>C</i> and the L1/L2 mix (30 settings), and (2) a <b>random forest</b>, tuning the number of trees, tree depth, features per split and minimum leaf size (36 settings), both with balanced class weights. Tim trained (3) a <b>feedforward neural network in PyTorch</b> (ReLU hidden layers with dropout, Adam optimizer, class-weighted binary cross-entropy), tuning the architecture, dropout, learning rate, weight decay and number of epochs (180 settings). Neurons from the same image share staining and ablation conditions, so we never split an image between training and validation. Instead, we built 4 shared cross-validation folds that each hold out one whole NGF image and one whole BDNF image. Our primary metric was <b>ROC-AUC</b>, and we also reported <b>balanced accuracy</b> at the 0.5 threshold, since the classes are mildly imbalanced. Before seeing any results, we agreed to select the model with the highest mean CV ROC-AUC, refit it on the entire training set, and score it once on the reporting set.</p>
+
+<h2>Results</h2>
+<p>All three models separated NGF from BDNF neurons far above chance on held-out images (Table 1). The two non-linear models clearly beat logistic regression, and the random forest and neural network beat it on every single fold. The neural network had the highest mean ROC-AUC and balanced accuracy and the smallest fold-to-fold variation, so it was selected under our rule. However, its lead over the random forest (0.006 ROC-AUC) is smaller than either model's SD, and retraining the network with 5 other seeds gave 0.972 &plusmn; 0.003, essentially tied with the random forest. Nucleus p-Akt S473 was the most important feature in all three models, and nucleus p-Tyr was in the top four of each. The two models from Nathan's notebook also relied heavily on nucleus p-S6 and p-CREB. All four markers are higher in NGF neurons.</p>
+
+<div class="keep">
+<table>
+  <tr><th class="l">Model (best hyperparameters)</th><th>CV ROC-AUC</th><th>CV balanced accuracy</th></tr>
+  <tr><td class="l">ElasticNet logistic regression (<i>C</i> = 0.1, L1 ratio = 0.5)</td><td>0.937 &plusmn; 0.027</td><td>0.881 &plusmn; 0.046</td></tr>
+  <tr><td class="l">Random forest (300 trees, no depth limit, &radic;p features per split, min. leaf 1)</td><td>0.971 &plusmn; 0.020</td><td>0.921 &plusmn; 0.047</td></tr>
+  <tr><td class="l"><b>Neural network</b> (layers 64, 32; dropout 0.3; lr 0.01; weight decay 0.001; 50 epochs)</td><td><b>0.977 &plusmn; 0.014</b></td><td><b>0.928 &plusmn; 0.026</b></td></tr>
+</table>
+<div class="caption">Table 1. Cross-validated performance of each tuned model (mean &plusmn; SD over the 4 image-level folds, same training set and folds for all models).</div>
+</div>
+
+<p><b>Reporting set.</b> Refit on all 2,688 training neurons and scored once on the 672 held-out neurons, the selected network reached a <b>ROC-AUC of 0.951</b> and a <b>balanced accuracy of 0.895</b> (accuracy 0.896). It correctly classified 91.2% of NGF neurons (specificity) and 87.9% of BDNF neurons (sensitivity), with a BDNF precision of 0.901 (Figure 1). This is lower than the CV estimate but close to our weakest CV fold (0.956), and retraining with 6 different seeds gave a similar range (0.942&ndash;0.954), so the drop is not due to an unlucky seed.</p>
+
+<figure>
+  <img src="../OUTPUT/final_reporting_confusion_roc.png" alt="Confusion matrix and ROC curve of the final neural network on the reporting set">
+</figure>
+<div class="caption">Figure 1. Final neural network on the reporting set: confusion matrix at the 0.5 threshold (left) and ROC curve (right).</div>
+
+<h2>Discussion</h2>
+<p>Our results answer our research question: yes, the treatments can be told apart, and about 9 out of 10 neurons from two images the model had never seen were classified correctly. What stood out to us is how much of this comes from one marker. Nucleus p-Akt S473 alone reached a ROC-AUC of 0.93 in our descriptive analysis, and it was the top feature for all three models. This makes biological sense, since Akt phosphorylation at S473 is a classic readout of NGF activating TrkA and the PI3K/Akt survival pathway, while BDNF cannot activate TrkA on these neurons. The other top markers (p-Tyr, p-S6, p-CREB) were also higher with NGF, which fits a broad pro-survival signaling response that BDNF does not trigger. The non-linear models likely did better than logistic regression because several low-count markers remain skewed even after the arcsinh transform, and a single straight boundary cannot use combinations of markers the way trees and hidden layers can. The near tie between the random forest and the neural network suggests the remaining errors are not something a more flexible model can fix. In fact, 33 of the 70 misclassified reporting neurons were given a probability above 0.9 for the wrong treatment. This raises the question: did these neurons simply not respond to the growth factor within 30 minutes, or are their measurements distorted by crowding or noise?</p>
+<p>The drop from CV to the reporting set also shows our biggest limitation. Compared with the training images, the reporting NGF image had the lowest p-Akt S473 and p-S6 of any NGF image, and the reporting BDNF image had slightly higher p-Akt S473 and p-S6 than any training BDNF image, so the two were closer to each other than a typical pair. With only one image per treatment in the reporting set, treatment and image are the same thing, and one less typical image can move the score by a few points. Furthermore, all neurons come from one well of one experiment, so we have no biological replicates and cannot say whether the model would work on a new culture, and neurons from the same image are not independent samples. The neuron gate itself used treatment-specific cutoffs, so the NGF and BDNF neuron populations may not have been selected in exactly the same way. Finally, we only see one time point, so these data cannot tell us whether these early signaling differences actually lead to survival or death.</p>
+
+<div class="refs">
+<p>[1] S. X. Bamji <i>et al.</i>, "The p75 neurotrophin receptor mediates neuronal apoptosis and is essential for naturally occurring sympathetic neuron death," <i>J. Cell Biol.</i>, vol. 140, no. 4, pp. 911&ndash;923, 1998.</p>
+<p>[2] C. D. Deppmann <i>et al.</i>, "A model for neuronal competition during development," <i>Science</i>, vol. 320, no. 5874, pp. 369&ndash;373, 2008.</p>
+<p>Code, data and all figures: see the repository README. Notebooks: 01 descriptive analysis, 02 Student 1 (Nathan), 03 Student 2 (Tim), 04 reporting-set evaluation.</p>
+</div>
+
+</body>
+</html>

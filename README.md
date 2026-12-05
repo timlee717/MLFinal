@@ -12,6 +12,18 @@ DS 4021 final project. Group members: Timothy Lee, Nathan Myers.
 
 The data come from an unpublished imaging mass cytometry (IMC) experiment on cultured rat superior cervical ganglion (SCG) cells. This project uses two of the experiment's five treatments: 30-minute nerve growth factor (NGF, `N`) and 30-minute brain-derived neurotrophic factor (BDNF, `B`). See [CLAUDE.md](CLAUDE.md) for the full experiment, marker panel and data notes.
 
+## Main result
+
+All three models were tuned and compared on the same training set (2,688 neurons, 8 images) with the same 4 image-level CV folds. The PyTorch neural network had the highest mean CV ROC-AUC and was selected, refit on the entire training set, and scored once on the held-out reporting set (672 neurons, images `B_1_04` and `N_1_05`):
+
+| Model | CV ROC-AUC | CV balanced accuracy | Reporting-set ROC-AUC | Reporting-set balanced accuracy |
+|---|---|---|---|---|
+| ElasticNet logistic regression | 0.937 ± 0.027 | 0.881 ± 0.046 | – | – |
+| Random forest | 0.971 ± 0.020 | 0.921 ± 0.047 | – | – |
+| **Neural network (selected)** | **0.977 ± 0.014** | **0.928 ± 0.026** | **0.951** | **0.895** |
+
+Only the selected model is evaluated on the reporting set. Details are in `NOTEBOOKS/04_final_reporting_set_evaluation.ipynb` and `final_report.pdf`.
+
 ## Abbreviations
 
 **Project and methods**
@@ -74,7 +86,9 @@ pip install -r requirements.txt
 ├── README.md
 ├── CLAUDE.md                     dataset handoff notes (experiment, markers, caveats)
 ├── requirements.txt              Python packages (minimum versions)
-├── final_report.pdf              (added at the end)
+├── final_report.pdf              2-page final report (research question, methods, results, discussion)
+├── report_src/
+│   └── final_report.html         source of final_report.pdf (printed to PDF; uses the figure in OUTPUT/)
 ├── scripts/
 │   ├── build_cell_table.py       builds the training/reporting CSVs below from the raw images and masks
 │   └── make_cv_folds.py          builds cv_folds.csv from the training images in split_rois.csv
@@ -93,11 +107,24 @@ pip install -r requirements.txt
 │       │   └── cell_neuron_assignments.csv   Well 1 neuron/non-neuron labels from the lab's gate
 │       └── images/                  raw 57-channel TIFFs (local only, not in GitHub — see below)
 ├── NOTEBOOKS/
-│   ├── 01_descriptive_analysis.ipynb
-│   ├── 02_student1_logreg_rf.ipynb
-│   ├── 03_student2_pytorch_nn.ipynb
-│   └── 04_final_reporting_set_evaluation.ipynb
+│   ├── README.md
+│   ├── 01_descriptive_analysis.ipynb         group: exploratory figures and summary statistics (training set only)
+│   ├── 02_student1_logreg_rf.ipynb           Nathan (Student 1): ElasticNet logistic regression + random forest
+│   ├── 03_student2_pytorch_nn.ipynb          Tim (Student 2): PyTorch neural network
+│   └── 04_final_reporting_set_evaluation.ipynb   group: model comparison, final fit, reporting-set evaluation
 └── OUTPUT/                                   figures and tables
+    ├── README.md
+    ├── eda_neurons_per_image.png / .csv      neurons per training image and CV fold
+    ├── eda_summary_stats_by_class.csv        summary statistics of all 34 features by treatment
+    ├── eda_skewness_and_zeros.csv            skewness and share of zeros, raw vs arcsinh
+    ├── eda_arcsinh_histograms.png            raw vs arcsinh histograms for example markers
+    ├── eda_boxplots_nuc.png / _ring.png      nucleus / ring marker boxplots by treatment
+    ├── eda_boxplots_shape_crowding.png       shape and crowding boxplots by treatment
+    ├── eda_per_image_medians.png             image-to-image variation of each marker
+    ├── eda_image_level_separation.csv        treatment gap vs within-treatment image spread
+    ├── eda_correlation_heatmap.png           correlations between the 34 features
+    ├── eda_univariate_auc.png / .csv         single-feature ROC-AUC (overall and weakest fold)
+    ├── eda_pca.png                           PCA of all features, colored by treatment and by image
     ├── student1_logreg_heatmap.png           logistic regression tuning results
     ├── student1_rf_heatmap.png               random forest tuning results
     ├── student1_confusion_matrices.png       out-of-fold confusion matrices, both models
@@ -121,7 +148,15 @@ pip install -r requirements.txt
     ├── student2_per_fold_scores.csv          fold-by-fold neural network scores
     ├── student2_all_models_per_fold.csv      fold-by-fold scores for all three models side by side
     ├── student2_best_params.json             best neural network hyperparameters
-    └── student2_nn_final_model.pt            trained network + preprocessing statistics (for the reporting-set notebook)
+    ├── student2_nn_final_model.pt            trained network + preprocessing statistics (for the reporting-set notebook)
+    ├── final_cv_model_comparison.csv         CV ROC-AUC and balanced accuracy (mean, SD) of the three tuned models
+    ├── final_nn_training_loss.png            training loss of the final network on the entire training set
+    ├── final_reporting_set_metrics.csv       final model on the reporting set: ROC-AUC, balanced accuracy, accuracy, sensitivity, specificity, precision
+    ├── final_reporting_confusion_roc.png     confusion matrix and ROC curve on the reporting set
+    ├── final_reporting_predicted_proba.png   predicted probabilities by reporting image
+    ├── final_reporting_per_image.csv         accuracy and confidence for each reporting image
+    ├── final_reporting_image_check.csv       reporting images vs training images on the top features
+    └── final_reporting_seed_check.csv        reporting-set scores of the selected network retrained with 6 seeds
 ```
 
 The `mask_file` paths in `manifest.csv` are relative to `Data/raw/`. `manifest.csv` and `fov_annotation.csv` still list all 40 ROIs; only the NGF/BDNF masks are kept here.
