@@ -192,3 +192,13 @@ Group of two, following the Individual Component rubric:
 | Timothy Lee | Student 2: neural network in PyTorch | `NOTEBOOKS/03_student2_pytorch_nn.ipynb` |
 
 Both members use the same `training_set.csv`, the same cross-validation folds (`Data/cv_folds.csv`, grouped by image) and the same primary metric (ROC-AUC) so the models can be compared fairly.
+
+Here is how we split up the rest of the project:
+
+| Part | Nathan Myers | Timothy Lee |
+|---|---|---|
+| Setup and data | Built the shared cross-validation folds (`Data/cv_folds.csv`, 1 NGF + 1 BDNF image per fold), added `requirements.txt` and wrote the first version of the README. | Reorganized the lab dataset for this project, built the neuron table (`scripts/build_cell_table.py`) and made the image-level training/reporting split. |
+| Descriptive analysis | Wrote and finished `NOTEBOOKS/01_descriptive_analysis.ipynb` and its EDA figures and tables. | Re-ran it top to bottom to check that it runs cleanly. |
+| Reporting-set notebook (`04`) | Wrote about the first half: setup, the CV model comparison and model selection (sections 1-2), then rebuilt the neural network pipeline and retrained it on the full training set (sections 3-4). | Wrote the second half: scored the reporting set once, with the metrics table, confusion matrix and ROC curve (sections 5-6), checked results per image and compared the two reporting images to the training images (6.1-6.2), retrained with 6 seeds as a stability check (section 7) and wrote the summary and limitations (section 8). |
+| Final report | Drafted about half of the report in a shared Google Doc. | Finished the report and exported it as `final_report.pdf`. |
+| README and final check | Wrote the first version of the README (see Setup and data). | Added the main result, updated the repository map with every output file and did a last check that everything is complete and consistent. |
