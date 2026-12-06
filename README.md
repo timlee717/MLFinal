@@ -64,10 +64,13 @@ Markers excluded from the features (TH = tyrosine hydroxylase, p75NTR = p75 neur
 
 | Item | Version |
 |---|---|
-| Python | 3.13 |
-| Jupyter notebooks | JupyterLab / Notebook |
-| Packages | pandas, numpy, scikit-learn, matplotlib, seaborn, PyTorch; tifffile, scipy, scikit-image (only for `scripts/build_cell_table.py`). Minimum versions are in `requirements.txt`. |
+| Python | 3.13 (last run with 3.13.9) |
+| Jupyter notebooks | JupyterLab 4.6 with the ipykernel 7.4 Python kernel |
+| Packages | pandas 3.1, numpy 2.5, scikit-learn 1.9, matplotlib 3.11, seaborn 0.13, PyTorch 2.15 (CPU only, no GPU needed) |
+| Packages only for `scripts/build_cell_table.py` | tifffile, scipy, scikit-image |
 | Operating system | macOS 15.7 |
+
+These are the versions we last ran everything with. `requirements.txt` lists the minimum versions.
 
 **Setup.** Install the packages from the repo root with either tool:
 
@@ -93,7 +96,7 @@ pip install -r requirements.txt
 │   ├── build_cell_table.py       builds the training/reporting CSVs below from the raw images and masks
 │   └── make_cv_folds.py          builds cv_folds.csv from the training images in split_rois.csv
 ├── Data/
-│   ├── reporting_set.csv         20% held-out set (2 whole images) — DO NOT TOUCH until the final evaluation
+│   ├── reporting_set.csv         20% held-out set (2 whole images), used only once, in notebook 04
 │   ├── training_set.csv          remaining 80% (8 images)
 │   ├── split_rois.csv            which image went to which set
 │   ├── cv_folds.csv              shared 4-fold CV assignment of the 8 training images (1 NGF + 1 BDNF per fold)
@@ -105,7 +108,7 @@ pip install -r requirements.txt
 │       ├── masks/                   16 NGF/BDNF segmentation masks (one per ROI, 1000×1000, uint32 labels)
 │       ├── neuron_labels/
 │       │   └── cell_neuron_assignments.csv   Well 1 neuron/non-neuron labels from the lab's gate
-│       └── images/                  raw 57-channel TIFFs (local only, not in GitHub — see below)
+│       └── images/                  raw 57-channel TIFFs (local only, not in GitHub, see below)
 ├── NOTEBOOKS/
 │   ├── README.md
 │   ├── 01_descriptive_analysis.ipynb         group: exploratory figures and summary statistics (training set only)
@@ -163,6 +166,17 @@ The `mask_file` paths in `manifest.csv` are relative to `Data/raw/`. `manifest.c
 
 **Raw images:** the 40 TIFFs (~217 MB each, 8.5 GB total) are too large for GitHub and are gitignored. Download them from [Google Drive](https://drive.google.com/drive/folders/1uI9Ybl1xGFKAJdR3-ZetKnKaAUxBWbwJ) into `Data/raw/images/` only if you want to rebuild the CSVs. The modeling notebooks only need `Data/training_set.csv`, `Data/cv_folds.csv` and `Data/reporting_set.csv`.
 
+### How to reproduce
+
+Run everything from the repo root after installing `requirements.txt`:
+
+1. *(Optional, needs the raw images)* `python scripts/build_cell_table.py`, then `python scripts/make_cv_folds.py`. The CSVs in `Data/` are already included, so you can skip this step.
+2. `NOTEBOOKS/01_descriptive_analysis.ipynb`: descriptive analysis of the training set.
+3. `NOTEBOOKS/02_student1_logreg_rf.ipynb` and `NOTEBOOKS/03_student2_pytorch_nn.ipynb`: tune each model with the shared CV folds. They save their CV results to `OUTPUT/`.
+4. `NOTEBOOKS/04_final_reporting_set_evaluation.ipynb`: compare the CV results, retrain the selected model and score the reporting set. It reads the files saved in step 3.
+
+Every notebook sets seed 4021 and runs top to bottom on a CPU.
+
 ### Datasets
 
 Built by `python scripts/build_cell_table.py` (about 10 seconds; it needs the raw images).
@@ -177,10 +191,8 @@ Built by `python scripts/build_cell_table.py` (about 10 seconds; it needs the ra
   - Nucleus shape: `area_um2`, `perimeter`, `eccentricity`, `solidity`, `major_axis_length`, `minor_axis_length`.
   - Crowding: `n_neighbors_50um` and `nearest_neighbor_um`, counted over all segmented cells, not only neurons.
 - **Left out on purpose:** TH, Ret and p75NTR, because the neuron gate used per-treatment cutoffs on them and they would leak the label. p-c-Jun and cleaved caspase-3 are left out because they are unreliable in this experiment.
-- **Missing values:** 59 training neurons have no free ring pixels because they are fully surrounded by other cells, so their 13 `_ring` columns are empty. Impute them inside the cross-validation pipeline.
-- **Raw intensities:** values are raw ion counts with no transform. They are heavily right-skewed, so apply `arcsinh` (or `log1p`) inside the pipeline.
-
-Check your models' CV performance against chance. Near-chance ROC-AUC is a valid result.
+- **Missing values:** 59 training neurons have no free ring pixels because they are fully surrounded by other cells, so their 13 `_ring` columns are empty. All models fill them with the training median inside the cross-validation pipeline.
+- **Raw intensities:** values are raw ion counts with no transform. They are heavily right-skewed, so all models apply `arcsinh` to them inside the pipeline.
 
 ### Group member responsibilities
 
